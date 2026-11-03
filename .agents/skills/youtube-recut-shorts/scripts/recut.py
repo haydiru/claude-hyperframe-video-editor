@@ -304,7 +304,8 @@ def cmd_plan(p):
     named["cut"] = round(T(v["game_audio_cut"]), 3)
     src = v["source"]
     e = {
-        "source": src["file"], "crop": v["crop"], "fps": FPS, "duration": DUR, "plate": "assets/plate.mp4",
+        "source": src["file"], "crop": v["crop"], "grade": v.get("grade", ""), "fps": FPS, "duration": DUR,
+        "plate": "assets/plate.mp4",
         "segments": [{"src": s["src"], "speed": s["speed"]} for s in segs],
         "game_gain_db": v.get("game_gain_db", -6), "game_audio_cut": named["cut"],
         "camera": camera, "punch": punch,
@@ -335,7 +336,7 @@ def build_plate(p, E):
     for i, seg in enumerate(E["segments"]):
         a, b = seg["src"]
         parts.append(f"[0:v]trim={a}:{b},setpts=(PTS-STARTPTS)/{seg['speed']},"
-                     f"crop={E['crop']},fps={E['fps']},tpad=stop_mode=clone:stop_duration=0.2,"
+                     f"crop={E['crop']},{E['grade'] + ',' if E.get('grade') else ''}fps={E['fps']},tpad=stop_mode=clone:stop_duration=0.2,"
                      f"trim=end_frame={seg_frames(E, seg)},setpts=PTS-STARTPTS[v{i}]")
         labels.append(f"[v{i}]")
     graph = ";".join(parts) + ";" + "".join(labels) + f"concat=n={len(labels)}:v=1:a=0,format=yuv420p[v]"
@@ -433,11 +434,18 @@ def build_audio(p, E):
         "asplit=2[vo][key];"
         f"[0:a]volume={E['game_gain_db']}dB[gm];"
         "[gm][key]sidechaincompress=threshold=0.03:ratio=6:attack=25:release=350:makeup=1[gd];"
-        "[gd][vo][2:a]amix=inputs=3:normalize=0,"
-        "loudnorm=I=-14:TP=-1.5:LRA=11[m]"
+        "[gd][vo][2:a]amix=inputs=3:normalize=0[m]"
     )
     ff("-i", stems / "game.wav", "-i", stems / "vo.wav", "-i", stems / "sfx.wav", "-filter_complex", mix,
-       "-map", "[m]", "-ar", SR, "-ac", "2", p / "assets/mix.wav")
+       "-map", "[m]", "-ar", SR, "-ac", "2", stems / "premaster.wav")
+    # Measure, then one linear gain to -14 LUFS and a limiter for the peaks. Dynamic loudnorm
+    # drifted by 1.5 LU on a short clip that ends loud (a horror screamer).
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(stems / "premaster.wav"), "-af", "ebur128",
+                        "-f", "null", "-"], capture_output=True, text=True).stderr
+    lufs = float(re.search(r"I:\s+(-?[\d.]+) LUFS", r[r.rfind("Summary:"):]).group(1))
+    ff("-i", stems / "premaster.wav", "-af",
+       f"volume={-14 - lufs:.2f}dB,alimiter=limit={10 ** (-2 / 20):.4f}:attack=2:release=60:level=false",
+       "-ar", SR, "-ac", "2", p / "assets/mix.wav")
 
 
 def build_captions(p, E):

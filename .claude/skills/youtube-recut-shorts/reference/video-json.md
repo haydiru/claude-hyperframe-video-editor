@@ -24,7 +24,8 @@ it into `build/edl.json`. The VID-01 project is the worked example.
 | `caption_max_end` | `{"caption text": ref}` to end a caption early (a sign slides in) |
 | `tail` | seconds after the last word, default 0.45 |
 | `caption_top` | caption top edge in px, default 1130 (below the crosshair); lower it (max ~1480) when the subject sits behind the captions |
-| `cut` (optional) | `max_speed` 1.8, `cut_speed` 1.3, `min_speed` 0.4, `zoom` 1.08 |
+| `grade` (optional) | ffmpeg filter applied after the crop, e.g. `eq=gamma=1.3:saturation=1.08` for very dark footage |
+| `cut` (optional) | `max_speed` 1.8, `cut_speed` 1.3, `min_speed` 0.4, `zoom` 1.08, `min_seg` 0 |
 
 ## Time references
 

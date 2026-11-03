@@ -154,6 +154,22 @@ P=video-projects/recut-shorts/<day>/kerja/<VID>-<slug>
 - **Silent payoff**: for horror, keep `game_audio_cut: "end"` and a long `tail` so the
   creator's own climax plays unnarrated; for comedy cut to silence + crickets.
 
+## Lessons from the second batch (VID-07 to VID-11)
+
+- **Homophones and numerals**: Whisper writes "threw" for "through", "passed" for "past",
+  "World War I" for "World War One"; the caption shows Whisper's spelling. Rephrase.
+- **Long films and compilations**: pick the shots that tell one story; pin a line start to
+  the first frame of its shot (`"B<"`) and its end ~0.15 s before the shot ends (`"B>"`),
+  so the hold in the line gap never leaks a frame of the next shot. Do not use `min_seg`
+  there; it drops line-end anchors. A creator's own spoken punchline can play in a line
+  gap of ~1.3 s.
+- **Burnt-in overlays and letterboxes**: crop to the clean picture and check the top edge
+  of the first caption sheet for a sliver of overlay text. Start after a fade from black.
+- **Dark footage**: `"grade": "eq=gamma=1.3:saturation=1.08"` lifts it for phones (any
+  ffmpeg filter, applied after the crop).
+- **Loudness**: the master is now a measured linear gain plus a limiter; one-pass loudnorm
+  missed -14 LUFS by 1.5 LU on a clip that ends in a loud screamer.
+
 ## Gotchas (Windows)
 
 - Run Python with `-X utf8 -I`: `-I` ignores PYTHONIOENCODING, and creator names or titles
