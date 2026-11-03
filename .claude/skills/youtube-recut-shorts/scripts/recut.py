@@ -250,6 +250,17 @@ def cmd_plan(p):
     q = lambda x: round(x * FPS) / FPS
     cuts = []
     anchors = [(T(r), s) for r, s in v["anchors"]]
+    # Optional: two anchors closer than min_seg would leave a sliver that reads as a glitch. Keep the
+    # later one (usually the next line's start, i.e. the new scene) and drop the earlier one.
+    min_seg = cut_cfg.get("min_seg", 0)
+    if min_seg:
+        kept = [anchors[0]]
+        for a in anchors[1:]:
+            if q(a[0]) - q(kept[-1][0]) < min_seg and len(kept) > 1:
+                kept[-1] = a
+            else:
+                kept.append(a)
+        anchors = kept
     for (o0, s0), (o1, s1) in zip(anchors, anchors[1:]):
         o0, o1 = q(o0), q(o1)
         dur = o1 - o0
@@ -299,7 +310,7 @@ def cmd_plan(p):
         "camera": camera, "punch": punch,
         "caption_max_end": {k: round(T(r), 3) for k, r in v.get("caption_max_end", {}).items()},
         "sfx": [{**x, "at": round(T(x["at"]), 3), **({"until": round(T(x["until"]), 3)} if "until" in x else {})} for x in v["sfx"]],
-        "emphasis": v["emphasis"], "emphasis_once": v["emphasis_once"],
+        "emphasis": v["emphasis"], "emphasis_once": v["emphasis_once"], "caption_top": v.get("caption_top", 1130),
         "credit": f"Footage: {src['creator']} ({src['handle']}) on YouTube", "title": v.get("title") or v["slug"],
         "vo": {"file": "assets/vo/vo.wav", "words": "assets/vo/words.json",
                "voice": f"Kokoro-82M (local, free), {v['voice']['name']} at {v['voice']['speed']}x, one call per line",
@@ -385,9 +396,11 @@ def build_audio(p, E):
     parts, labels = [], []
     for i, seg in enumerate(E["segments"]):
         a, b = seg["src"]
-        tempo = f",atempo={seg['speed']}" if seg["speed"] >= 0.5 and seg["speed"] != 1 else ""
-        if seg["speed"] < 0.5:
-            tempo = f",atempo=0.5,atempo={seg['speed'] / 0.5}"
+        # atempo takes 0.5-100 and fails on tiny inputs; slower or tiny segments keep their sound
+        # unstretched (padded to length), which also beats a smeared 0.3x stretch.
+        sp, tempo = seg["speed"], ""
+        if sp >= 0.5 and b - a >= 0.1 and sp != 1:
+            tempo = f",atempo={sp}"
         d = seg_frames(E, seg) / E["fps"]  # same length as the picture segment; 6 ms fades so jump cuts don't click
         parts.append(f"[0:a]atrim={a}:{b},asetpts=PTS-STARTPTS,aresample={SR}{tempo},apad,atrim=0:{d},"
                      f"afade=t=in:d=0.006,afade=t=out:st={d - 0.006}:d=0.006[a{i}]")
@@ -532,7 +545,7 @@ html,body{{margin:0;width:1080px;height:1920px;overflow:hidden;background:#000}}
 #pan{{position:absolute;left:0;top:0;width:{PLATE_W}px;height:1920px}}
 #pan video{{position:absolute;left:0;top:0;width:{PLATE_W}px;height:1920px;object-fit:fill}}
 /* One word (or a short pair) at a time, centred under the crosshair. */
-.cap{{position:absolute;left:60px;right:60px;top:1130px;text-align:center;
+.cap{{position:absolute;left:60px;right:60px;top:{E.get("caption_top", 1130)}px;text-align:center;
   font-family:'Montserrat',sans-serif;font-weight:900;line-height:1.05;color:#fff;letter-spacing:-0.5px;
   transform-origin:50% 60%;white-space:nowrap;
   text-shadow:{ring},0 9px 14px rgba(0,0,0,.55)}}

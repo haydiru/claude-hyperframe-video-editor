@@ -68,7 +68,7 @@ video-projects/recut-shorts/
 All commands use the kit's persistent venv (yt-dlp, faster-whisper, numpy):
 
 ```
-PY=.venv-recut/Scripts/python
+PY="./.venv-recut/Scripts/python -X utf8"
 R=.agents/skills/youtube-recut-shorts/scripts/recut.py
 P=video-projects/recut-shorts/<day>/kerja/<VID>-<slug>
 ```
@@ -134,7 +134,30 @@ P=video-projects/recut-shorts/<day>/kerja/<VID>-<slug>
   another creator's footage can hit YouTube's reused-content policy even with new
   narration.
 
+## Lessons from the first batch (VID-02 to VID-06)
+
+- **Briefs are often wrong about the footage** (a "recipe book" that was a slow-falling
+  potion, a "hammer" that was a neck whip, a whisper that isn't there). Map first; write
+  only what the frames show; note the mismatch in VERIFY.md.
+- **Brief voice and SFX directives** (ElevenLabs voices, red circles, stingers, freeze
+  frames, meme songs) do not override this SOP; Kokoro am_eric stays the default.
+- **Whisper misspells a word in the take** ("ender" -> "end or", "chokes" -> "jokes"): the
+  caption would show it. Rephrase the line and re-record it with `vo --lines`.
+- **16:9 sources**: crop the full frame and key `camera_src` per shot (subject x in source
+  px, a key just before and just after every scene cut); pan across anything wider than
+  the 9:16 window (a sign) instead of cutting it off.
+- **Slivers**: set `"cut": {"min_seg": 0.25}` when anchors sit close together; for
+  stop-motion `max_speed` 2.2 is fine. A hold onto a black/fade stretch shows as a black
+  flash: check the segment list before rendering.
+- **Captions over the subject**: set `caption_top` (e.g. 1440) when the key visual sits
+  at frame centre.
+- **Silent payoff**: for horror, keep `game_audio_cut: "end"` and a long `tail` so the
+  creator's own climax plays unnarrated; for comedy cut to silence + crickets.
+
 ## Gotchas (Windows)
+
+- Run Python with `-X utf8 -I`: `-I` ignores PYTHONIOENCODING, and creator names or titles
+  with emoji/katakana crash cp1252 printing.
 
 - `recut.py` sets `HYPERFRAMES_PYTHON` to `.venv-tts` for Kokoro. Kokoro ignores "..." and
   paragraph breaks inside a text, which is why every line is its own call.
