@@ -1,6 +1,6 @@
 ---
 name: short-form-edit
-description: Turn talking-head footage into a finished reel, YouTube Short, or short advertisement with curiosity-led openings, earned payoffs, story-driven cuts, transcript-synced motion graphics, moving B-roll, captions, subtle music, and synchronized sound effects. Use for short-form editing; use edit-video for long-form videos and cut-silences for pause removal alone.
+description: Turn the user's own talking-head footage into a finished reel, YouTube Short, or short advertisement with curiosity-led openings, earned payoffs, story-driven cuts, transcript-synced motion graphics, moving B-roll, captions, subtle music, and synchronized sound effects. Use for short-form editing of the user's own footage; use youtube-recut-shorts to recreate another creator's viral video, edit-video for long-form videos and cut-silences for pause removal alone.
 ---
 
 # Short form edit

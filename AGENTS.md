@@ -15,17 +15,28 @@ document loading defaults. Work locally unless the user requests subagents.
 ## Start and route
 
 Read `README.md` for installation and `docs/WORKFLOW.md` for a complete edit.
-Use `edit-video` to coordinate transcription, cuts, design, and verification.
-When the user asks to edit a talking-head video for their YouTube channel, load
-`youtube-talking-head` first: it holds their approved style and wins on style.
-For their daily recut Shorts (VID-xx rows, other creators' gameplay re-narrated),
-load `youtube-recut-shorts` first: it holds the SOP, folders, and upload package.
+Every edit type has its own purpose and character. Before any work, decide the
+type from the footage and the goal, then load that type's skill first:
+
+| Edit type | Signals | Character | Skill |
+| --- | --- | --- | --- |
+| Recreate viral content | Another creator's video URL or a VID-xx sheet row; "recreate", "recut", "narasikan ulang"; no facecam | New English narration over their footage, fast word-pinned cuts, source credit, daily batch | `youtube-recut-shorts` |
+| Own talking-head YouTube | The user's own raw recording, face on camera, Indonesian speech | Educational, breathers, scrapbook-noir graphics, room background | `youtube-talking-head` |
+| Own footage to a reel or ad | The user's own talking-head, cut short and vertical | Curiosity hook, B-roll, captions, music | `short-form-edit` |
+| Brand showreel | A brand and music, no speech | Beat-grid cuts, one motif, logo lockup | `motion-showreel` |
+| Motion graphics from a brief | A concept or script, no footage | Built from scratch | `make-a-video` |
+| Website promo | A website URL, not a video | Captured site in motion | `website-to-hyperframes` |
+
+Never carry one type's style into another: a recut gets no chapter cards or
+breathers, a talking-head edit is not cut at recut pace. If the type is unclear,
+ask one question before starting. Use `edit-video` to coordinate transcription,
+cuts, design, and verification for the user's own long recordings.
 For one stage, load the matching local skill:
 
 | Need | Skill |
 | --- | --- |
 | This channel's talking-head YouTube edits (approved house style) | `youtube-talking-head` |
-| Daily recut Shorts from other creators' gameplay (approved SOP) | `youtube-recut-shorts` |
+| Recreated viral Shorts from other creators' footage (approved SOP) | `youtube-recut-shorts` |
 | Reels, Shorts, and short advertisements | `short-form-edit` |
 | Motion-design showreels and brand reels cut to music | `motion-showreel` |
 | Existing May Shorts example maintenance | `short-form-video` |

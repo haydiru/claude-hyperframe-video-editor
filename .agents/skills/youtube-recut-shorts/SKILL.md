@@ -1,9 +1,15 @@
 ---
 name: youtube-recut-shorts
-description: The user's SOP for their daily YouTube Shorts recut series - viral gameplay Shorts from other creators (Minecraft and similar) re-narrated in English with a fast, word-pinned cut, 5-10 videos a day. Use whenever the user sends VID-xx rows from their research sheet, a YouTube Short to "recreate", "recut", "narasikan ulang", or asks for today's batch. Covers the daily folder and upload package (file name = upload title, short description with source credit), free Kokoro voice, fast cut, QA and the daily report.
+description: The user's SOP for recreating viral content - their daily YouTube Shorts series of viral gameplay Shorts from other creators (Minecraft and similar) re-narrated in English with a fast, word-pinned cut, 5-10 videos a day. Use whenever the user sends VID-xx rows from their research sheet, another creator's video URL to "recreate", "recut", "narasikan ulang", or asks for today's batch. Not for the user's own talking-head footage (youtube-talking-head, short-form-edit). Covers the daily folder and upload package (file name = upload title, short description with source credit), free Kokoro voice, fast cut, QA and the daily report.
 ---
 
 # YouTube recut Shorts (approved SOP)
+
+**Edit type: recreate viral content.** The footage is someone else's and already proved
+itself; the job is a new English story told over it, fast, credited, and in volume. That
+purpose sets everything below. Do not bring in the talking-head house style (chapter cards,
+breathers, scrapbook graphics, room backgrounds) or the own-footage reel kit (B-roll,
+music beds, hooks rewritten around a speaker).
 
 Approved on 2026-11-03 after VID-01 ("He Built a Secret Base to Protect ONE Block",
 TuxeBro source). Follow it by default; ask only about what is new. Reply in Indonesian;

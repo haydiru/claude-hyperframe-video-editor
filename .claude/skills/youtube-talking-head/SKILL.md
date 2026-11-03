@@ -1,6 +1,6 @@
 ---
 name: youtube-talking-head
-description: The user's approved house style for editing their Indonesian talking-head YouTube videos (first used on "Nota yang Bocor", published 2026-10-04). Use whenever the user asks to edit a raw talking-head / YouTube video, even if they only say "edit video ini". Covers background replacement with their room, stutter-free cuts, reference-style motion graphics with breathers, synthesized music and SFX, QC, and the YouTube upload package (title, description, thumbnails).
+description: The user's approved house style for editing their Indonesian talking-head YouTube videos (first used on "Nota yang Bocor", published 2026-10-04). Use whenever the user asks to edit their own raw talking-head recording for YouTube, even if they only say "edit video ini" about it. Not for recreating another creator's viral video (use youtube-recut-shorts). Covers background replacement with their room, stutter-free cuts, reference-style motion graphics with breathers, synthesized music and SFX, QC, and the YouTube upload package (title, description, thumbnails).
 ---
 
 # YouTube talking-head edit (approved house style)
