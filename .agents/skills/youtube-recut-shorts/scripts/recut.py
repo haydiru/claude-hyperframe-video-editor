@@ -60,8 +60,14 @@ def edl(p): return json.loads((p / "build/edl.json").read_text(encoding="utf8"))
 def day_dir(p): return p.parent.parent
 
 
+NUMS = ("zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen "
+        "sixteen seventeen eighteen nineteen twenty").split()
+
+
 def norm_words(text):
-    return re.findall(r"[a-z0-9']+", text.lower().replace("-", " "))
+    # Whisper writes "10" where the script says "ten"; compare both as words.
+    return [NUMS[int(w)] if w.isdigit() and int(w) < len(NUMS) else w
+            for w in re.findall(r"[a-z0-9']+", text.lower().replace("-", " "))]
 
 
 def wav_len(path):
@@ -69,10 +75,14 @@ def wav_len(path):
         return w.getnframes() / w.getframerate()
 
 
-def transcribe(path, language="en"):
+def transcribe(path, language="en", vad=False):
+    import numpy as np
     from faster_whisper import WhisperModel
+    # Decode with ffmpeg ourselves: faster-whisper's own decoder breaks whenever PyAV changes its API.
+    pcm = subprocess.run(["ffmpeg", "-v", "error", "-i", str(path), "-vn", "-ac", "1", "-ar", "16000", "-f", "f32le", "-"],
+                         check=True, capture_output=True).stdout
     m = WhisperModel("small", device="cpu", compute_type="int8")
-    segs, _ = m.transcribe(str(path), word_timestamps=True, language=language, vad_filter=False)
+    segs, _ = m.transcribe(np.frombuffer(pcm, np.float32), word_timestamps=True, language=language, vad_filter=vad)
     segs = list(segs)
     return segs, [{"w": w.word, "s": round(w.start, 3), "e": round(w.end, 3)} for s in segs for w in s.words]
 
@@ -135,8 +145,10 @@ def cmd_map(p):
     r = subprocess.run(["ffmpeg", "-i", str(src), "-vf", "select='gt(scene,0.3)',showinfo", "-f", "null", "-"],
                        capture_output=True, text=True)
     cuts = [round(float(m), 2) for m in re.findall(r"pts_time:([\d.]+)", r.stderr)]
-    segs, _ = transcribe(src, language=None)
-    speech = [f"[{s.start:6.2f}-{s.end:6.2f}] {s.text.strip()}" for s in segs if s.no_speech_prob < 0.6]
+    # Whisper invents words in music ("Sniper", "..."): VAD first, then keep only confident segments with letters.
+    segs, _ = transcribe(src, language=None, vad=True)
+    speech = [f"[{s.start:6.2f}-{s.end:6.2f}] {s.text.strip()}" for s in segs
+              if s.no_speech_prob < 0.6 and s.avg_logprob > -1.0 and re.search(r"[A-Za-z]{2}", s.text)]
     (p / "analysis/map.txt").write_text("scene cuts: " + " ".join(map(str, cuts)) + "\n\nspeech:\n" + "\n".join(speech) + "\n",
                                         encoding="utf8")
     print("sheets:", ", ".join(x.name for x in sorted((p / "analysis").glob("map_*.png"))))
