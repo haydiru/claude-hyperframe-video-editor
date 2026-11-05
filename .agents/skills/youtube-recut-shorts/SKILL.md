@@ -170,6 +170,20 @@ P=video-projects/recut-shorts/<day>/kerja/<VID>-<slug>
 - **Loudness**: the master is now a measured linear gain plus a limiter; one-pass loudnorm
   missed -14 LUFS by 1.5 LU on a clip that ends in a loud screamer.
 
+## Lessons from the third batch (VID-12 to VID-16)
+
+- **Check the shot list by eye**: the scene detector merged a cross-cut (him / claw / him)
+  into one "shot" and put "claws" on his face. Before pinning a noun, look at a 1-4 fps
+  sheet around that source time.
+- **Shots after the last line**: pin them with offsets on the last line end
+  (`["L>+0.15", 97.55], ["L>+1.1", 99.2], ["end", 100.15]`) so the payoff plays in
+  order and the edit stops before the creator's title or end cards.
+- **On-screen text in the source** (a typed message, a warning): leave it time to finish
+  typing (a line start pinned after it) instead of jump-cutting through it.
+- **Loud game music**: when the final re-transcription misses words the take has, lower
+  `game_gain_db` (-10) and check those words by ear.
+- Anchor and emphasis words ignore `?` and `!` (`"H:there"` matches "there?").
+
 ## Gotchas (Windows)
 
 - Run Python with `-X utf8 -I`: `-I` ignores PYTHONIOENCODING, and creator names or titles

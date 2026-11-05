@@ -206,7 +206,7 @@ def cmd_plan(p):
         ta, tb = max(a, ws[0]["s"] - 0.04), min(b, ws[-1]["e"] + 0.08)
         out += ln.get("gap", 0)
         at = round(out, 3)
-        words[i] = [{"t": w["w"].strip(" .,").lower(), "s": at + max(w["s"], ta + 0.04) - ta, "e": at + w["e"] - ta} for w in ws]
+        words[i] = [{"t": w["w"].strip(" .,?!").lower(), "s": at + max(w["s"], ta + 0.04) - ta, "e": at + w["e"] - ta} for w in ws]
         lines.append({"id": i, "take": [round(ta, 3), round(tb, 3)], "at": at, "text": ln["text"]})
         out = at + tb - ta
     line = {l["id"]: l for l in lines}
@@ -481,7 +481,7 @@ def build_captions(p, E):
             end = min(nxt, max(g["e"] + 0.12, g["s"] + 0.22))
             if i + 1 < len(merged) and merged[i + 1]["s"] - g["e"] < 0.35:
                 end = nxt  # keep words continuous inside a phrase
-            keys = {k.lower() for k in g["t"].split()}
+            keys = {k.lower().strip("?!") for k in g["t"].split()}
             hot = bool(keys & emph)
             for k in keys & once:
                 if k in used: hot = False
