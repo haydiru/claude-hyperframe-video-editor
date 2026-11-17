@@ -15,7 +15,7 @@ Approved on 2026-11-03 after VID-01 ("He Built a Secret Base to Protect ONE Bloc
 TuxeBro source). Follow it by default; ask only about what is new. Reply in Indonesian;
 narration, titles and descriptions are English. Load `hyperframes` and `hyperframes-cli`
 for mechanics. Reference project:
-`video-projects/recut-shorts/2026-11-03/kerja/VID-01-secret-bunker/` (its `video.json` is
+`video-projects/recut-shorts/_arsip-sudah-upload/2026-11-03/kerja/VID-01-secret-bunker/` (its `video.json` is
 the worked example of every field).
 
 ## Input: the research sheet row
@@ -25,24 +25,36 @@ views | idea | music/SFX notes | Source: <creator> - <url> | Ready to Edit`, som
 a per-scene note. Take the URL, creator, idea and notes. The notes are ideas, not a spec:
 the footage decides (see PROMPT rules below).
 
-## Output layout (one folder per working day)
+## Output layout (one folder per air day)
 
 ```
 video-projects/recut-shorts/
+  JADWAL-UPLOAD.md                    dashboard: what to upload next, calendar, checks (generated)
+  jadwal-upload.json                  per VID: title, description, air date and time (generated)
   _shared/fonts/                      Montserrat 700/900, fetched once
-  <YYYY-MM-DD>/
+  tayang-<YYYY-MM-DD>/                NOT uploaded yet; the name is the day it goes public
     DAFTAR.md                         generated table: No, ID, title, length, source, status, YouTube link
     UPLOAD/                           ONLY upload-ready files
       <Title>.mp4                     file name = the upload title
       <Title>.txt                     TITLE + DESCRIPTION, ready to paste
     kerja/<VID-ID>-<slug>/            working project (source, video.json, build, qa, renders)
+  _arsip-sudah-upload/<folder>/       scheduled or public on YouTube; never upload again
 ```
 
+- Five videos per air day at 18:00, 18:30, 19:00, 19:30, 20:00 WIB, in VID order.
+  `scripts/jadwal.py` assigns the slots, fails on a duplicate slot or a skipped day, and
+  rewrites the dashboard; `jadwal.py next` prints the next free day, so a new batch is
+  `recut.py new VID-xx slug url --day tayang-<that day>`.
+- After a folder is scheduled in Studio: set each video.json `status` "Sudah upload" and
+  `youtube_url`, then `jadwal.py archive <YYYY-MM-DD>`. The owner sees at a glance that every
+  folder still outside the archive needs uploading.
 - `UPLOAD/` never holds drafts. A revision overwrites the pair; the old render is kept in
   `kerja/<VID>/renders/archive/`.
 - Status flow in `video.json` and DAFTAR.md: Dikerjakan -> Siap review -> Disetujui ->
   Sudah upload. Only the user moves it past Siap review (`recut.py status`).
-- Never upload or publish anything. The user uploads.
+- Upload and schedule only when the owner authorizes it for that run. The owner drags the
+  files into Studio (the agent's browser cannot pick local files); never reload the Studio
+  tab while an upload is running.
 
 ## Title and description rules
 
@@ -180,9 +192,33 @@ P=video-projects/recut-shorts/<day>/kerja/<VID>-<slug>
   order and the edit stops before the creator's title or end cards.
 - **On-screen text in the source** (a typed message, a warning): leave it time to finish
   typing (a line start pinned after it) instead of jump-cutting through it.
-- **Loud game music**: when the final re-transcription misses words the take has, lower
-  `game_gain_db` (-10) and check those words by ear.
+- **Loud game music**: when the final re-transcription misses a word the take has, check
+  the take first (`vo` prints it); do not bury the creator's sound to fix it.
 - Anchor and emphasis words ignore `?` and `!` (`"H:there"` matches "there?").
+
+## Lessons from the fourth batch (VID-17 to VID-56)
+
+- **Keep the creator's sound alive**: the owner found fully ducked edits "flat". The bed is
+  now set relative to the voice (`game_rel_db`) with a light duck; it stays audible under
+  the narration and comes back up in the gaps.
+- **Let the creator's own voice speak in a gap**: when the source reads a sign or a line
+  aloud ("Surgery for dummies?"), pin the line end before it and the next line start after
+  it so it plays at ~1x unnarrated.
+- **Burnt-in titles, HUDs and subtitles**: run `cropdetect` and look at a full-size frame;
+  crop below the title band and above subtitle/HUD lines (VID-44, 45, 47, 53). A narrow
+  crop from a letterboxed 16:9 film needs `camera_src` on the subject of every shot.
+- **Creator watermarks across the middle**: move `caption_top` (~1430) below them.
+- **Red on red**: drop emphasis on words whose shot is red (captions vanish).
+- **Brief vs footage, again**: about half the briefs described events that are not in the
+  film (a parade that is a factory, a slap that is a bite). Map at 1-4 fps first.
+- **Endings over black**: a creator's payoff can be audio over a black frame (an explosion);
+  keep ~0.5 s of it and note the QA black-frame flag as intended.
+- **True peak**: the master limiter now runs 4x oversampled at -3 dB; a 48 kHz limiter at
+  -2 dB let AAC inter-sample peaks reach -0.9 dBTP.
+- **Kokoro names**: it said "the Locust" as "low-cust"; rephrase around the word ("a creature
+  named Locust") and check the take's transcription before anchoring.
+- **Read the screen text before writing a line**: a pause menu said "Disconnect", not "Save
+  and quit". Captions also join Whisper's split "pull" + "-ups" now.
 
 ## Gotchas (Windows)
 

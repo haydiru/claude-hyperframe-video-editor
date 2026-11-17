@@ -18,7 +18,7 @@ it into `build/edl.json`. The VID-01 project is the worked example.
 | `camera_src` | `[[source s, centre x in plate px, scale, ease?], ...]`; 540 is centred |
 | `punch_free` | `[[from, to], ...]` edit-time references where no zoom cut may land |
 | `emphasis`, `emphasis_once` | red caption words; `_once` only the first time |
-| `game_gain_db` | game audio level before ducking, usually -6 |
+| `game_rel_db` | game bed level relative to the voice, measured on 100 ms windows (default -6; the light duck then leaves it ~13-17 dB under the voice while it speaks). Use -3 for a song that carries the joke. Replaces the old fixed `game_gain_db` |
 | `game_audio_cut` | reference where the game audio cuts to silence (the payoff) |
 | `sfx` | `[{"id": "drop" or "crickets", "at": ref, "until": ref, "gain_db": -6}]` |
 | `caption_max_end` | `{"caption text": ref}` to end a caption early (a sign slides in) |

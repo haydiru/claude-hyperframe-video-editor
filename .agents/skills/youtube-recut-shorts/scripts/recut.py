@@ -70,6 +70,32 @@ def norm_words(text):
             for w in re.findall(r"[a-z0-9']+", text.lower().replace("-", " "))]
 
 
+def lufs_of(path):
+    # Integrated loudness (gated, so silence does not count); -70 for a silent file.
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(path), "-af", "ebur128", "-f", "null", "-"],
+                       capture_output=True, text=True).stderr
+    m = re.search(r"I:\s+(-?[\d.]+|-inf) LUFS", r[r.rfind("Summary:"):])
+    return max(-70.0, float(m.group(1))) if m and m.group(1) != "-inf" else -70.0
+
+
+def bed_gain(game, voice, rel):
+    """dB to put the game's typical level `rel` dB under the voice's typical level, measured on 100 ms
+    windows. Integrated LUFS is ruled by short loud hits and left the ambience inaudible. The gain is
+    capped so the game's loudest 5% stays within 6 dB of the voice (a screamer must not bury a line)."""
+    import numpy as np
+    def windows(path):
+        x = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", str(path), "-ac", "1", "-ar", "16000",
+                                          "-f", "f32le", "-"], check=True, capture_output=True).stdout, np.float32)
+        x = x[: len(x) - len(x) % 1600].reshape(-1, 1600)
+        return 20 * np.log10(np.sqrt((x ** 2).mean(1)) + 1e-9)
+    v, g = windows(voice), windows(game)
+    v, g = v[v > -45], g[g > -60]
+    if not len(v) or not len(g):
+        return 0.0
+    vm = float(np.median(v))
+    return round(max(-24.0, min(18.0, vm + rel - float(np.median(g)), vm + 6 - float(np.percentile(g, 95)))), 2)
+
+
 def wav_len(path):
     with wave.open(str(path)) as w:
         return w.getnframes() / w.getframerate()
@@ -128,7 +154,7 @@ def cmd_new(vid, slug, url, day=None):
         "fps": fps, "crop": f"{v['width']}:{v['height']}:0:0",
         "voice": {"name": "am_eric", "speed": 1.15},
         "events_src": {}, "lines": [], "anchors": [], "camera_src": [], "punch_free": [],
-        "emphasis": [], "emphasis_once": [], "game_gain_db": -6, "game_audio_cut": "end", "sfx": [],
+        "emphasis": [], "emphasis_once": [], "game_rel_db": -6, "game_audio_cut": "end", "sfx": [],
         "caption_max_end": {}, "tail": 0.45,
     })
     print(f"created {p}")
@@ -307,7 +333,7 @@ def cmd_plan(p):
         "source": src["file"], "crop": v["crop"], "grade": v.get("grade", ""), "fps": FPS, "duration": DUR,
         "plate": "assets/plate.mp4",
         "segments": [{"src": s["src"], "speed": s["speed"]} for s in segs],
-        "game_gain_db": v.get("game_gain_db", -6), "game_audio_cut": named["cut"],
+        "game_rel_db": v.get("game_rel_db", -6), "game_audio_cut": named["cut"],
         "camera": camera, "punch": punch,
         "caption_max_end": {k: round(T(r), 3) for k, r in v.get("caption_max_end", {}).items()},
         "sfx": [{**x, "at": round(T(x["at"]), 3), **({"until": round(T(x["until"]), 3)} if "until" in x else {})} for x in v["sfx"]],
@@ -429,22 +455,27 @@ def build_audio(p, E):
     write_wav(stems / "sfx.wav", bed)
 
     # Mix: voice cleaned and levelled, game ducked under it, then the master to -14 LUFS / -1.5 dBTP.
+    # The game bed sits game_rel_db (default -6) under the voice's typical level, whatever the source's
+    # own level, and is ducked only a few dB: ~13-17 dB under the voice while it speaks, back up in the
+    # gaps. The user wants the original sound present; the old fixed -6 dB and a deep duck left it
+    # ~32 dB under the voice, which sounded flat.
+    gain = bed_gain(stems / "game.wav", stems / "vo.wav", E.get("game_rel_db", -6))
     mix = (
         "[1:a]highpass=f=70,acompressor=threshold=-20dB:ratio=3:attack=5:release=120:makeup=2,"
         "asplit=2[vo][key];"
-        f"[0:a]volume={E['game_gain_db']}dB[gm];"
-        "[gm][key]sidechaincompress=threshold=0.03:ratio=6:attack=25:release=350:makeup=1[gd];"
+        f"[0:a]volume={gain:.2f}dB[gm];"
+        "[gm][key]sidechaincompress=threshold=0.08:ratio=3:attack=30:release=400:makeup=1[gd];"
         "[gd][vo][2:a]amix=inputs=3:normalize=0[m]"
     )
     ff("-i", stems / "game.wav", "-i", stems / "vo.wav", "-i", stems / "sfx.wav", "-filter_complex", mix,
        "-map", "[m]", "-ar", SR, "-ac", "2", stems / "premaster.wav")
     # Measure, then one linear gain to -14 LUFS and a limiter for the peaks. Dynamic loudnorm
-    # drifted by 1.5 LU on a short clip that ends loud (a horror screamer).
-    r = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(stems / "premaster.wav"), "-af", "ebur128",
-                        "-f", "null", "-"], capture_output=True, text=True).stderr
-    lufs = float(re.search(r"I:\s+(-?[\d.]+) LUFS", r[r.rfind("Summary:"):]).group(1))
+    # drifted by 1.5 LU on a short clip that ends loud (a horror screamer). The limiter runs 4x
+    # oversampled so inter-sample peaks stay under -1.5 dBTP after AAC (VID-65 hit -0.9 at 48 kHz).
+    lufs = lufs_of(stems / "premaster.wav")
     ff("-i", stems / "premaster.wav", "-af",
-       f"volume={-14 - lufs:.2f}dB,alimiter=limit={10 ** (-2 / 20):.4f}:attack=2:release=60:level=false",
+       f"volume={-14 - lufs:.2f}dB,aresample={SR * 4},"
+       f"alimiter=limit={10 ** (-3 / 20):.4f}:attack=2:release=60:level=false,aresample={SR}",
        "-ar", SR, "-ac", "2", p / "assets/mix.wav")
 
 
@@ -458,6 +489,8 @@ def build_captions(p, E):
         group = []
         for w in line:
             txt = w["w"].strip().strip(".,").replace("10", "ten")
+            if txt.startswith("-") and group:  # Whisper splits "pull-ups" into "pull" + "-ups"
+                group[-1]["t"] += txt; group[-1]["e"] = w["e"] + off; continue
             # Whisper folds a leading pause into the first word; the line clip starts where speech does.
             group.append({"t": txt, "s": max(w["s"], a + 0.07) + off, "e": w["e"] + off})
         # Short function words ride with the next word so nothing flashes for one frame;
