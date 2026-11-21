@@ -220,6 +220,23 @@ P=video-projects/recut-shorts/<day>/kerja/<VID>-<slug>
 - **Read the screen text before writing a line**: a pause menu said "Disconnect", not "Save
   and quit". Captions also join Whisper's split "pull" + "-ups" now.
 
+## Lessons from the fifth batch (VID-72 to VID-91)
+
+- **Batch `new` in a shell loop**: ffmpeg and yt-dlp read stdin and eat the loop's input
+  ("VID-73" arrived as "73"). Give every `recut.py` call in a loop `</dev/null`.
+- **Character names Whisper can't spell** (Grogu, Saitama, Herobrine, Luffy): the caption
+  shows Whisper's spelling. Describe the character instead ("a baby", "One Punch Man", "the
+  last player"). Every `vo --lines` re-transcribes the whole take, so a name that passed
+  before can break ("Luffy" -> "lovey"); read all lines again, not only the re-recorded ones.
+- **Short words Kokoro blurs**: "pot" (heard "pod"), "Zap", "Free shower", "Move to tears".
+  A one-word line is the riskiest; give it a few more words.
+- **16:9 intertitle cards** (silent films) are too wide for a 9:16 window. Read the card's
+  line in the narration over the neighbouring scene and keep the anchors off the card.
+- **Hard cut over a black transition**: set the next line's `gap` to ~0.04 (not 0; equal
+  edit times fail "anchors out of order") and pin the previous line end before the black.
+- **Measure 16:9 subject positions on a gridded full frame** (`drawgrid=w=240`); estimates
+  from small contact-sheet tiles put the window beside the wheel, spring and mirror in VID-72.
+
 ## Gotchas (Windows)
 
 - Run Python with `-X utf8 -I`: `-I` ignores PYTHONIOENCODING, and creator names or titles
