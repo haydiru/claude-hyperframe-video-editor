@@ -216,7 +216,7 @@ def cmd_plan(p):
     v = load(p)
     FPS = v["fps"]
     cut_cfg = v.get("cut", {})
-    MAX_SPEED, CUT_SPEED, MIN_SPEED = cut_cfg.get("max_speed", 1.8), cut_cfg.get("cut_speed", 1.3), cut_cfg.get("min_speed", 0.4)
+    MAX_SPEED, CUT_SPEED, MIN_SPEED = cut_cfg.get("max_speed", 1.5), cut_cfg.get("cut_speed", 1.3), cut_cfg.get("min_speed", 0.4)
     ZOOM = cut_cfg.get("zoom", 1.08)
     WORDS = json.loads((p / "assets/vo/words.json").read_text(encoding="utf8"))
 

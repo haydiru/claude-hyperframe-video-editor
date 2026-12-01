@@ -58,9 +58,12 @@ video-projects/recut-shorts/
 
 ## Title and description rules
 
-- **Title**: English, the video's hook in a few words, <= 60 characters (hard limit 100),
+- **Title**: English, the video's hook in a few words, <= 55 characters (hard limit 100),
   true to the footage, no "wait for it" or emoji. Title Case with one word in caps for the
-  payoff is the house look ("...Protect ONE Block").
+  payoff is the house look ("...Protect ONE Block"). Vary the shape: at most two titles a
+  day may use the "X. Then Y" pattern; mix questions, claims, "what you missed" and
+  searchable plain names (85% of the series' views came from YouTube search in Nov 2026,
+  so name the game, mob or story).
 - **File name = title.** YouTube pre-fills the title from the file name. Windows forbids
   `< > : " / \ | ? *`; `package` drops those from the file name and the exact title stays
   in the .txt. Prefer titles without them.
@@ -70,10 +73,11 @@ video-projects/recut-shorts/
   <one sentence: the hook or the twist, <= ~100 characters>
 
   Original video: <Creator> (<@handle>) <source URL>
-  #<game> #<topic> #shorts
+  #<game> #<topic> #<niche> #<niche> #shorts
   ```
 
-  Exactly three hashtags, `#shorts` last. The credit line is mandatory.
+  Four or five targeted hashtags (game, genre, character or story niche), `#shorts` last.
+  The credit line is mandatory.
 
 ## Per-video procedure
 
@@ -97,14 +101,15 @@ P=video-projects/recut-shorts/<day>/kerja/<VID>-<slug>
    premise with an open question; escalate in the footage's order; leave silence where
    the footage tells the joke (a sign, a reveal); close the question on screen, then one
    short button line. Every claim true about the footage and the game. Spell numbers as
-   words. `gap` per line: 0.10-0.14 s normally, ~0.3 s to let a sign read, ~0.55 s before
-   the payoff.
+   words. `gap` per line: 0.10-0.14 s normally, ~0.3 s to let a sign read, 0.4-0.8 s
+   before the payoff. **The narration is commentary, not a caption track**: follow
+   "Originality" below; a script that only says what the picture already shows fails.
 4. `$PY -I $R vo $P` records each line with Kokoro **am_eric at 1.15x** (free, local) and
    transcribes it. Every line must print `ok`; on `CHECK` (a mispronunciation) respell the
    line in `say` and rerun with `--lines <ids>`.
 5. **Anchors** (`anchors`): pin each key noun to the source moment it names ("door" on
    the opening door, "lava" on the lava, a sign's word on the sign). The planner retimes
-   between anchors and turns anything faster than 1.8x into a jump cut with a 1.0/1.08
+   between anchors and turns anything faster than `max_speed` (1.5x) into a jump cut with a 1.0/1.08
    zoom change. Add `camera_src` pans for signs at the frame edge, at most one punch-in
    per 10-15 s on a reveal (with a `punch_free` zone), `emphasis` key words (red), the
    `game_audio_cut` before the payoff and the `sfx` (`drop`, `crickets`) only where they
@@ -121,8 +126,11 @@ P=video-projects/recut-shorts/<day>/kerja/<VID>-<slug>
 
 ## Style rules (what made VID-01 work)
 
-- **Fast**: lines back to back (~0.2 s average gap), ~3.5-4 words/s, footage cut to the
-  words, 20-30 s total. A 34 s cut with 0.6 s gaps read as boring.
+- **Fast setup, real-time payoff**: lines back to back (~0.2 s average gap) and ~3.5-4
+  words/s through the setup, footage at up to 1.5x (`cut.max_speed` 1.5) or jump-cut;
+  the twist, reveal or punchline plays at 1.0x with a 0.4-0.8 s hold (see Originality).
+  Target 22-35 s; never pad to reach a length, and never squeeze a 30 s source into 12 s.
+  A 34 s cut with 0.6 s gaps everywhere read as boring; the holds belong on the payoffs only.
 - **Not "AI-looking"**: full-bleed 9:16 gameplay, no title card, no tracker circles, no
   shake on calm shots, no whoosh on every cut, no laugh tracks. The gameplay and the voice
   carry it.
@@ -135,6 +143,25 @@ P=video-projects/recut-shorts/<day>/kerja/<VID>-<slug>
 - **Voice**: Kokoro am_eric 1.15x is the default (the user found am_michael too deep and
   old). Alternatives: am_fenrir (more expressive), or ElevenLabs Mark via Higgsfield
   (~1.5 credits per take; only with the user's OK, it is paid).
+
+## Originality (added 2026-12-01)
+
+Why: in Nov 2026 the series' Shorts kept viewers (68% stayed to watch) but only 7% of
+views came from the Shorts feed, and most videos sat at 0-5 views, while the channel's older
+own Shorts had a median of ~200. YouTube is not distributing them, and the usual cause for
+re-narrated footage is the reused/inauthentic-content signal. Every video adds its own value:
+
+- **No play-by-play.** Do not narrate what the viewer can already see ("the skeleton spins
+  his top"). Each script carries at least three beats of its own: a take or stake in the
+  hook, a "what you missed" detail (a sign, a background character, a rule of the game),
+  and a reaction or joke on the payoff. Description lines may only bridge between them.
+- **Pair commentary with an edit**: on the payoff, hold or freeze 0.4-0.8 s
+  (two anchors ~0.05 source seconds apart should give a freeze; not test-rendered yet)
+  and/or a zoom punch on the detail (`camera_src` scale 1.15-1.3 with `punch_free` around
+  it). Once or twice a video, not on every cut.
+- **Vary the opening**: no two videos in a day start their hook the same way (question,
+  bold claim, "nobody noticed", countdown, mid-action).
+- Kokoro ignores "..."; make a pause with a new line and its `gap`.
 
 ## Daily batch and report
 
@@ -236,6 +263,29 @@ P=video-projects/recut-shorts/<day>/kerja/<VID>-<slug>
   edit times fail "anchors out of order") and pin the previous line end before the black.
 - **Measure 16:9 subject positions on a gridded full frame** (`drawgrid=w=240`); estimates
   from small contact-sheet tiles put the window beside the wheel, spring and mirror in VID-72.
+
+## Lessons from the sixth batch (VID-92 to VID-140)
+
+- **Captions use Whisper's words from the clean take**, not the script. A homophone becomes
+  the caption ("rowed" showed as "rode"), so rephrase every CHECK line whose new word changes
+  the meaning, even when the audio sounds right.
+- **Never write multipliers like "times ten" or "x10".** Whisper returns "x10" and the
+  caption builder mangles it into "xten0"; describe the jump in words ("fast, faster, the
+  fastest"). Years are fine: Whisper writes them as digits and the captions show "2026".
+- **Fix Layer Studio pixel horror (1080x1920)** puts the art in rows 0-1330 and a burned-in
+  text band below it: `crop "1080:1330:0:0"` and tell the story in the narration. Some of
+  their shorts are full-frame art with no band; check the bottom rows first.
+- **Check the source for letterbox bars** with `cropdetect` before choosing a crop; the
+  Xaver mirror short has black rows 1010-1080 that showed as a band under the picture.
+- **Optical illusions need time**: give the stare segment `cut.max_speed` 1.4 and 1.5 s
+  `gap`s between short lines so the fixation runs ~7 s before the grey screen.
+- **Same story, new upload**: a creator can re-upload a story under a new URL (Draqar's
+  HOLLOW was VID-104 and VID-129). Compare the brief with archived titles; move a duplicate
+  to `_dilewati/` with a note, drop its id from `jadwal-upload.json`, and rerun `jadwal.py`.
+- **Run Kokoro one project at a time.** Two `vo` runs at once left missing line wavs
+  ("FileNotFoundError ... G.wav"); a sequential `vo` + `make` queue never failed.
+- A word Whisper mishears only under the game bed ("Talent" as "talon") is not fixed by
+  lowering `game_rel_db`; the clean take is the caption source, so it can ship.
 
 ## Gotchas (Windows)
 
