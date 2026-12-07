@@ -8,6 +8,7 @@
     "transcribe": "node scripts/transcribe-elevenlabs.mjs",
     "validate-beats": "node scripts/validate-beat-sync.mjs",
     "preflight": "node scripts/preflight.mjs",
+    "qa:sheets": "node scripts/contact-sheet.mjs",
     "sync:skills": "node scripts/sync-codex-skills.mjs",
     "check:skills": "node scripts/sync-codex-skills.mjs --check",
     "setup": "node scripts/setup.mjs",

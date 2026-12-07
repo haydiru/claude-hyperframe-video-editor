@@ -62,6 +62,9 @@ npx hyperframes preview
 
 Run beat-sync only for anchored external sub-compositions; it fails when none
 are present. For inline compositions, check timing manually. Review Studio, then
-render a draft. Inspect encoded frames at hero moments and transitions, and
-listen at joins. Fix problems and write VERIFY.md before a standard render.
+render a draft. Run `npm run qa:sheets -- video-projects/my-video` from the kit
+root and read every contact sheet it writes under `work/qc/<render>/sheets/`:
+an overview of every beat, the first three seconds, each beat's entry and exit,
+every hard cut, and frames around automatic blank-frame and pop flags. Inspect
+hero frames at full size where a sheet is unclear, and listen at joins. Fix problems and write VERIFY.md before a standard render.
 Publication is a separate action requiring the student's instruction.

@@ -30,8 +30,8 @@ missing, propose a style from `style-library/registry.json` based on the footage
    adapt a card. Localize every asset used by the composition.
 7. Run preflight and HyperFrames lint from the project, plus the transcript-sync
    validator for anchored sub-compositions. Review Studio before the draft.
-8. Render a draft, inspect encoded frames and transitions, and listen across cut
-   boundaries. Check face framing, text legibility, black frames, and A/V sync.
+8. Render a draft, run `node scripts/contact-sheet.mjs <project>` from the kit
+   root, read every sheet it writes, and listen across cut boundaries. Check face framing, text legibility, black frames, and A/V sync.
    Resolve failures before the final render. Follow any review approvals already
    provided; do not repeat approval requests for the same authorized action.
 

@@ -104,8 +104,10 @@ sub-compositions, run `node scripts/validate-beat-sync.mjs <project>`; each beat
 needs data-anchor with an exact transcript phrase. Enter between 0.2 seconds after
 and 1.8 seconds before that word. Inline timelines require manual timing review.
 
-Review Studio before draft rendering. Review the encoded draft, extract and
-inspect hero frames and transition boundaries, and listen to the audio joins.
+Review Studio before draft rendering. Review the encoded draft: run
+`node scripts/contact-sheet.mjs <project>` and read every sheet it writes (beat
+entries and exits, hard cuts, blank-frame and pop flags), inspect hero frames at
+full size where a sheet is unclear, and listen to the audio joins.
 Check cropped faces, overflow, black flashes, readable labels, clipping, and A/V
 sync. Resolve problems before the final render. Save evidence in VERIFY.md.
 Use a Range-capable preview server for MP4 scrubbing (for example `npx serve`).

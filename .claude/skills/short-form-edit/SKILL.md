@@ -299,9 +299,11 @@ It reads `assets/plan.json`, `assets/transcript.json`, and
 For another implementation, export that schema or adapt the validator explicitly;
 never silently skip checks because the schema differs.
 
-Inspect encoded hero frames for every shot at full size and phone scale. Inspect
-contiguous strips across every cut and transition, plus the complete motion where
-supported. Check speech joins, fresh ASR from final audio, voice/bed balance,
+Run `node scripts/contact-sheet.mjs <project>` from the kit root on every
+encoded draft: it writes a safe-zone overview, the first three seconds, entry and
+exit strips per beat, before/after pairs per hard cut, and blank/pop flags. Read
+every sheet. Inspect encoded hero frames for every shot at full size and phone
+scale, plus the complete motion where supported. Check speech joins, fresh ASR from final audio, voice/bed balance,
 SFX timing, clipping, and the last syllable. Distinguish listening from signal
 analysis. Record any unavailable review modality honestly.
 

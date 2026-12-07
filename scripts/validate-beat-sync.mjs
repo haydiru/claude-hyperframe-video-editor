@@ -14,6 +14,7 @@
 import { readFileSync } from "node:fs";
 import { join, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { parseSubCompositions as parseIndex, resolveStarts } from "./lib/timeline.mjs";
 
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
 const cliArgs = process.argv.slice(2);
@@ -32,71 +33,6 @@ const LEAD_SUGGESTED = 0.5; // for --suggest-fix output: target lead
 const flags = new Set(process.argv.slice(2));
 const JSON_OUT = flags.has("--json");
 const SUGGEST = flags.has("--suggest-fix");
-
-/** Parse index.html for every sub-composition beat entry. */
-function parseIndex(html) {
-  // Match blocks like:
-  // <div id="bXXX..." ... data-composition-src="..." data-start="..." data-duration="..." ...></div>
-  const beatRe = /<(?:div|template)\b[^>]*\bdata-composition-src\s*=\s*["'][^"']+["'][^>]*>/gi;
-  const beats = [];
-  let m;
-  while ((m = beatRe.exec(html))) {
-    const attr = name => m[0].match(new RegExp(`\\b${name}\\s*=\\s*["']([^"']*)["']`, 'i'))?.[1];
-    const id = attr('id'), src = attr('data-composition-src');
-    const startExpr = attr('data-start'), duration = Number(attr('data-duration'));
-    if (!id || startExpr == null || !Number.isFinite(duration) || duration <= 0) throw new Error('Every sub-composition needs id, data-start, and a positive data-duration');
-    if (beats.some(b => b.id === id)) throw new Error(`Duplicate beat id: ${id}`);
-    beats.push({ id, src, startExpr: startExpr.trim(), duration });
-  }
-  return beats;
-}
-
-/** Resolve absolute start for every beat by walking references. */
-function resolveStarts(beats) {
-  const byId = new Map(beats.map((b) => [b.id, b]));
-  const resolved = new Map();
-
-  function resolveOne(id, stack = new Set()) {
-    if (resolved.has(id)) return resolved.get(id);
-    if (stack.has(id)) {
-      throw new Error(`Circular data-start reference at ${id}`);
-    }
-    stack.add(id);
-    const b = byId.get(id);
-    if (!b) throw new Error(`Unknown beat id referenced: ${id}`);
-    const expr = b.startExpr;
-    // Plain number:
-    if (/^-?\d+(\.\d+)?$/.test(expr)) {
-      const v = parseFloat(expr);
-      resolved.set(id, v);
-      return v;
-    }
-    // "bID" or "bID + N" or "bID - N"
-    const refMatch = expr.match(/^([a-z][a-z0-9_-]*?)\s*([+\-]\s*\d+(?:\.\d+)?)?$/i);
-    if (!refMatch) {
-      throw new Error(`Cannot parse data-start="${expr}" on ${id}`);
-    }
-    const refId = refMatch[1];
-    const offsetStr = refMatch[2];
-    const refStart = resolveOne(refId, stack);
-    const refBeat = byId.get(refId);
-    const baseEnd = refBeat ? refStart + refBeat.duration : refStart;
-    let v;
-    if (offsetStr == null) {
-      // pure "bID" means it starts when bID ends (data-start chained to previous).
-      v = baseEnd;
-    } else {
-      const offset = parseFloat(offsetStr.replace(/\s+/g, ""));
-      // "bID + N" and "bID - N" anchor to refStart, not to its end.
-      v = refStart + offset;
-    }
-    resolved.set(id, v);
-    return v;
-  }
-
-  for (const b of beats) resolveOne(b.id);
-  return resolved;
-}
 
 /** Read data-anchor from a beat HTML file; returns null if missing. */
 function readAnchor(srcRelative) {

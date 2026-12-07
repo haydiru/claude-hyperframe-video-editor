@@ -202,6 +202,11 @@ npx hyperframes render --quality draft --output renders/<slug>-draft.mp4
 
 Lint passing ≠ design working. Extract frames and **view them**.
 
+Fastest route: from the kit root run `node scripts/contact-sheet.mjs <project>`
+and `Read` every sheet in `work/qc/<render>/sheets/` (beat entries and exits,
+hard cuts, blank-frame and pop flags). Use the manual steps below for any moment
+a sheet does not show clearly.
+
 1. `mkdir -p renders/frames`
 2. For every beat hero moment AND every transition:
    ```bash

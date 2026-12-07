@@ -98,7 +98,10 @@ Pacing: ~55 beats for 8.5 min; side ≈ 40 %, full ≈ 28 % of runtime; no stret
 - Render `--quality high` (~17–20 min for 8.5 min), then `qc_render2.py`: frame
   count = EDL, A/V offset 0, −14 LUFS, no pops, empty-board runs < 0.5 s;
   "black edge" hits are usually the dark room walls (inspect, don't assume).
-- Strips over every transition; check face never covered; hero frames sheet.
+- `node scripts/contact-sheet.mjs <project>` (kit root): entry/exit strips per
+  beat, before/after pairs per hard cut, blank-frame flags. Dark noir boards with
+  no content yet show up as blank runs; anything over ~0.3 s is an empty board to
+  fix. Check the face is never covered.
 
 ## Upload package
 

@@ -65,8 +65,9 @@ Reference implementation: the published project `video-projects/talking-head-c02
 5. Cut and chunk the plate, write `scripts/beats_v2.py` for the new script
    (use `beats_example_nota_bocor.py` as the pattern), run `build2.py`.
 6. Generate music and SFX, mix, lint, validate beat sync, snapshot every beat
-   with `--describe false`, fix, render `--quality high`, run `qc_render2.py`,
-   inspect strips and hero frames, write VERIFY.md.
+   with `--describe false`, fix, render `--quality high`, run `qc_render2.py`
+   and `node scripts/contact-sheet.mjs <project>` from the kit root, read every
+   beat, cut and flag sheet, write VERIFY.md.
 7. SRT, YouTube package (`renders/youtube_description.md`), thumbnails.
 8. Do not upload; the user publishes. Before re-rendering a whole video for an
    uncertain improvement, show a 10-second A/B test first.
